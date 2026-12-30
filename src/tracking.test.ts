@@ -1,0 +1,6 @@
+import {describe,it,expect} from 'vitest';
+import {ObjectTracker,intersectionOverUnion} from './tracking';
+const d=(x:number,name='cat')=>({bbox:[x,0,100,100] as [number,number,number,number],class:name,score:.9});
+describe('object tracker',()=>{it('computes intersection over union',()=>expect(intersectionOverUnion(d(0).bbox,d(0).bbox)).toBe(1));it('retains IDs through movement and short occlusion, but does not match different classes',()=>{const t=new ObjectTracker();const id=t.update([d(0)])[0].trackId;expect(t.update([d(10)])[0].trackId).toBe(id);t.update([]);expect(t.update([d(15)])[0].trackId).toBe(id);expect(t.update([d(15,'dog')])[0].trackId).not.toBe(id);});it('expires tracks and resets session IDs',()=>{const t=new ObjectTracker();const id=t.update([d(0)])[0].trackId;for(let i=0;i<9;i++)t.update([]);expect(t.update([d(0)])[0].trackId).not.toBe(id);t.reset();expect(t.update([d(0)])[0].trackId).toBe(1);});});
+
+it('numbers visible classes independently and reuses expired display numbers',()=>{const t=new ObjectTracker();const a=t.update([d(0),d(180),d(400,'dog')]);expect(a.map(x=>x.displayNumber)).toEqual([1,2,1]);for(let i=0;i<9;i++)t.update([d(180)]);const next=t.update([d(180),d(500)]);expect(next.map(x=>x.displayNumber)).toEqual([2,1]);});
