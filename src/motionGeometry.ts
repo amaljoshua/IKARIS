@@ -21,8 +21,10 @@ export function palmGeometry(hand:NormalizedLandmark[],width:number,height:numbe
  const center={x:points.reduce((sum,p)=>sum+p.x,0)/points.length,y:points.reduce((sum,p)=>sum+p.y,0)/points.length};
  const wrist=hand[0]&&landmarkPoint(hand[0],width,height),middle=hand[9]&&landmarkPoint(hand[9],width,height);
  const index=hand[5]&&landmarkPoint(hand[5],width,height),pinky=hand[17]&&landmarkPoint(hand[17],width,height);
- const length=wrist&&middle?Math.hypot(wrist.x-middle.x,wrist.y-middle.y):0;
- const breadth=index&&pinky?Math.hypot(index.x-pinky.x,index.y-pinky.y):0;
+ // MediaPipe's normalized z uses the image width as its approximate scale.
+ // Include depth to avoid collapsing the effect when a palm is foreshortened.
+ const length=wrist&&middle?Math.hypot(wrist.x-middle.x,wrist.y-middle.y,(hand[0].z-hand[9].z)*width):0;
+ const breadth=index&&pinky?Math.hypot(index.x-pinky.x,index.y-pinky.y,(hand[5].z-hand[17].z)*width):0;
  return {...center,radius:Math.max(Math.min(width,height)*.012,length*.7,breadth*.7)};
 }
 

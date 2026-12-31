@@ -32,7 +32,7 @@ test('camera and overlay stay aligned through mirror, resize, mobile and fullscr
  test.setTimeout(180000);page.setDefaultTimeout(10000);await page.goto('/');await page.getByRole('button',{name:'AR Studio',exact:true}).click();await page.getByRole('button',{name:'Start tracking'}).click();
  await expect(page.getByText('Tracking locally.',{exact:false})).toBeVisible({timeout:120000});console.log('Camera models ready');
  await expect.poll(async()=>Number(await page.locator('[data-processed-frames]').getAttribute('data-processed-frames')),{timeout:30000}).toBeGreaterThan(0);
- const check=async(mirrored:boolean)=>{const data=await page.locator('.motion-media').evaluate(el=>{const video=el.querySelector('video')!,frame=el.querySelector<HTMLCanvasElement>('.motion-frame')!,canvas=el.querySelector<HTMLCanvasElement>('.motion-overlay')!,v=frame.getBoundingClientRect(),c=canvas.getBoundingClientRect();return {v:{x:v.x,y:v.y,width:v.width,height:v.height},c:{x:c.x,y:c.y,width:c.width,height:c.height},source:[video.videoWidth,video.videoHeight],canvas:[canvas.width,canvas.height],scaleX:new DOMMatrixReadOnly(getComputedStyle(el).transform).a};});
+ const check=async(mirrored:boolean)=>{const data=await page.locator('.motion-media').evaluate(el=>{const video=el.querySelector('video')!,canvas=el.querySelector<HTMLCanvasElement>('.motion-overlay')!,v=video.getBoundingClientRect(),c=canvas.getBoundingClientRect();return {v:{x:v.x,y:v.y,width:v.width,height:v.height},c:{x:c.x,y:c.y,width:c.width,height:c.height},source:[video.videoWidth,video.videoHeight],canvas:[canvas.width,canvas.height],scaleX:new DOMMatrixReadOnly(getComputedStyle(el).transform).a};});
   for(const key of ['x','y','width','height'] as const)expect(Math.abs(data.v[key]-data.c[key])).toBeLessThan(.6);
   expect(data.canvas).toEqual(data.source);expect(data.v.width/data.v.height).toBeCloseTo(data.source[0]/data.source[1],2);
   expect(data.scaleX).toBe(mirrored?-1:1);
@@ -42,6 +42,7 @@ test('camera and overlay stay aligned through mirror, resize, mobile and fullscr
  await expect.poll(()=>page.locator('.motion-input').evaluate(el=>(el as HTMLVideoElement).videoWidth)).toBe(320);await expect.poll(()=>page.locator('.motion-overlay').evaluate(el=>(el as HTMLCanvasElement).width)).toBe(320);await check(false);
  await page.setViewportSize({width:390,height:844});await expect.poll(async()=>page.locator('.motion-media').evaluate(e=>e.getBoundingClientRect().width)).toBeLessThan(390);await check(false);
  await page.getByLabel('Mirror camera').check();await check(true);console.log('Mobile checks passed');
+ await page.getByLabel('Frame-synchronized preview').check();await expect(page.locator('.motion-frame')).toBeVisible();await expect.poll(()=>page.locator('.motion-frame').evaluate(el=>(el as HTMLCanvasElement).width),{timeout:30000}).toBe(320);await page.getByLabel('Frame-synchronized preview').uncheck();
  await page.setViewportSize({width:1280,height:720});await page.getByRole('button',{name:'Fullscreen'}).click();await expect.poll(()=>page.evaluate(()=>!!document.fullscreenElement)).toBe(true);await check(true);console.log('Fullscreen checks passed');
  await page.evaluate(()=>document.exitFullscreen());await page.evaluate(()=>(window as unknown as {testCamera:MediaStream}).testCamera.getTracks().forEach(track=>track.stop()));await page.getByRole('button',{name:'Stop camera'}).click();await expect(page.getByText('Camera is off.')).toBeVisible();
 });
@@ -66,4 +67,23 @@ test('source-sized overlay mapping remains aligned at high device pixel ratio an
    const v=video.getBoundingClientRect(),c=overlay.getBoundingClientRect(),p=landmarkPoint({x:.2,y:.7},width,height,mirror);list.push({dx:Math.abs(v.x-c.x),dy:Math.abs(v.y-c.y),dw:Math.abs(v.width-c.width),dh:Math.abs(v.height-c.height),x:p.x/width,y:p.y/height,dpr:devicePixelRatio});stage.remove();
   }return list;});for(const r of results){expect(r.dpr).toBe(2);expect(Math.max(r.dx,r.dy,r.dw,r.dh)).toBeLessThan(.1);expect([.2,.8].some(x=>Math.abs(x-r.x)<.001)).toBe(true);expect(r.y).toBeCloseTo(.7);}}
  finally{await context.close();}
+});
+
+test('worker inference stays single-flight, switches models, and releases camera resources',async({page})=>{
+ test.setTimeout(180000);
+ await page.addInitScript(()=>{
+  const state={active:0,pending:0,maxPending:0,requests:0,track:null as MediaStreamTrack|null};(window as unknown as {arProbe:typeof state}).arProbe=state;
+  const OriginalWorker=window.Worker;
+  window.Worker=class extends OriginalWorker{
+   constructor(...args:ConstructorParameters<typeof Worker>){super(...args);state.active++;this.addEventListener('message',event=>{if(event.data.type==='result'||event.data.type==='error')state.pending=Math.max(0,state.pending-1);});}
+   postMessage(message:unknown,transfer?:Transferable[]){if((message as {type?:string}).type==='frame'){state.requests++;state.pending++;state.maxPending=Math.max(state.maxPending,state.pending);}super.postMessage(message,transfer??[]);}
+   terminate(){state.active--;super.terminate();}
+  };
+  const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async constraints=>{const media=await original(constraints);state.track=media.getVideoTracks()[0];return media;};
+ });
+ await page.goto('/');await page.getByRole('button',{name:'AR Studio',exact:true}).click();await page.getByLabel('Effect',{exact:true}).selectOption('purple');await page.getByRole('button',{name:'Start tracking'}).click();await expect(page.getByText('Tracking locally.',{exact:false})).toBeVisible({timeout:120000});
+ const metrics=page.locator('[data-processed-frames]');await expect.poll(async()=>Number(await metrics.getAttribute('data-processed-frames')),{timeout:90000}).toBeGreaterThan(3);await expect(metrics).toHaveAttribute('data-models','hand');
+ await page.waitForTimeout(15000);const first=await page.evaluate(()=>{const s=(window as unknown as {arProbe:{maxPending:number;requests:number}}).arProbe;return {max:s.maxPending,requests:s.requests};});expect(first.max).toBe(1);expect(first.requests).toBeGreaterThan(4);
+ await page.getByLabel('Effect',{exact:true}).selectOption('aura');await expect(metrics).toHaveAttribute('data-models','pose',{timeout:90000});
+ await page.getByRole('button',{name:'Stop camera'}).click();const closed=await page.evaluate(()=>{const s=(window as unknown as {arProbe:{active:number;track:MediaStreamTrack}}).arProbe;return {workers:s.active,track:s.track.readyState};});expect(closed).toEqual({workers:0,track:'ended'});
 });

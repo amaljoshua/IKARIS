@@ -29,14 +29,14 @@ class EnergyShader {
   const program=gl.createProgram();if(!program)return;gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);return;}
   const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.useProgram(program);const position=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);this.gl=gl;this.program=program;
  }
- draw(color:string,time:number,style:number,quality:'low'|'high'){
+ draw(color:string,time:number,style:number,quality:'low'|'medium'|'high'){
   const gl=this.gl,program=this.program;if(!gl||!program||gl.isContextLost())return null;
-  const size=quality==='low'?96:256;if(this.canvas.width!==size||this.canvas.height!==size){this.canvas.width=size;this.canvas.height=size;}
+  const size=quality==='low'?96:quality==='medium'?160:256;if(this.canvas.width!==size||this.canvas.height!==size){this.canvas.width=size;this.canvas.height=size;}
   const hex=/^#[\da-f]{6}$/i.test(color)?color:'#54dfff';gl.viewport(0,0,size,size);gl.useProgram(program);gl.uniform1f(gl.getUniformLocation(program,'time'),time);gl.uniform1f(gl.getUniformLocation(program,'style'),style);gl.uniform3f(gl.getUniformLocation(program,'tint'),parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return this.canvas;
  }
 }
 let shader:EnergyShader|undefined;
-export function energySprite(color:string,time:number,style:number,quality:'low'|'high'){
+export function energySprite(color:string,time:number,style:number,quality:'low'|'medium'|'high'){
  if(typeof document==='undefined')return null;
  shader??=new EnergyShader();return shader.draw(color,time,style,quality);
 }

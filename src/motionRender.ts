@@ -10,7 +10,7 @@ const TAU=Math.PI*2;
 function rgba(hex:string,alpha:number){const color=/^#[\da-f]{6}$/i.test(hex)?hex:'#54dfff';return `rgba(${parseInt(color.slice(1,3),16)},${parseInt(color.slice(3,5),16)},${parseInt(color.slice(5,7),16)},${alpha})`;}
 
 /** Draw in source-pixel coordinates. The video and canvas are mirrored together by CSS. */
-export function render(ctx:CanvasRenderingContext2D,hands:NormalizedLandmark[][],pose:NormalizedLandmark[],effect:Effect,t:number,landmarks:boolean,settings:EffectSettings,level:number,handOpacity:number[]=[],poseOpacity=1,quality:'low'|'high'='high',mirrored=false){
+export function render(ctx:CanvasRenderingContext2D,hands:NormalizedLandmark[][],pose:NormalizedLandmark[],effect:Effect,t:number,landmarks:boolean,settings:EffectSettings,level:number,handOpacity:number[]=[],poseOpacity=1,quality:'low'|'medium'|'high'='high',mirrored=false){
  const w=ctx.canvas.width,h=ctx.canvas.height;ctx.clearRect(0,0,w,h);
  const point=(p:NormalizedLandmark)=>landmarkPoint(p,w,h);
  const skeleton=(ps:NormalizedLandmark[],edges:number[][],color:string,opacity:number)=>{ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(2,w/450);for(const [a,b] of edges){if(!ps[a]||!ps[b])continue;const u=point(ps[a]),v=point(ps[b]);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(v.x,v.y);ctx.stroke();}for(const p of ps){const q=point(p);ctx.beginPath();ctx.arc(q.x,q.y,Math.max(2,w/300),0,TAU);ctx.fill();}ctx.restore();};
