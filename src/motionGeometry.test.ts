@@ -34,4 +34,10 @@ describe('landmark tracking',()=>{
   expect(reversed[0].points[0].x).toBeCloseTo(.81);
   expect(reversed[1].points[0].x).toBeCloseTo(.21);
  });
+ it('requires repeated observations before exposing a track',()=>{
+  const smoother=new LandmarkSmoother(220,.9,2);
+  expect(smoother.update([[point(.2,.4)]],0)).toHaveLength(0);
+  expect(smoother.update([[point(.21,.4)]],100)).toHaveLength(1);
+  expect(smoother.update([[point(.8,.4)]],400)).toHaveLength(0);
+ });
 });

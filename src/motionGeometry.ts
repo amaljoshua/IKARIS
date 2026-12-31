@@ -26,11 +26,11 @@ export function palmGeometry(hand:NormalizedLandmark[],width:number,height:numbe
  return {...center,radius:Math.max(Math.min(width,height)*.012,length*.7,breadth*.7)};
 }
 
-type Track={points:NormalizedLandmark[];seen:number};
+type Track={points:NormalizedLandmark[];seen:number;hits:number};
 /** Match hands by proximity, smooth individual landmarks, and expire lost tracks promptly. */
 export class LandmarkSmoother {
  private tracks:Track[]=[];
- constructor(private readonly holdMs=250,private readonly alpha=.65) {}
+ constructor(private readonly holdMs=250,private readonly alpha=.9,private readonly requiredHits=1) {}
  update(groups:NormalizedLandmark[][],time:number) {
   const available=this.tracks.filter(track=>time-track.seen<=this.holdMs);
   const next:Track[]=[];
@@ -41,13 +41,13 @@ export class LandmarkSmoother {
    available.forEach((track,i)=>{const p=track.points[0];const d=Math.hypot(origin.x-p.x,origin.y-p.y);if(d<distance){distance=d;best=i;}});
    const match=distance<.25?available.splice(best,1)[0]:undefined;
    const smooth=points.map((p,i)=>{const previous=match?.points[i];return previous?{...p,x:previous.x+(p.x-previous.x)*this.alpha,y:previous.y+(p.y-previous.y)*this.alpha,z:previous.z+(p.z-previous.z)*this.alpha}:p;});
-   next.push({points:smooth,seen:time});
+   next.push({points:smooth,seen:time,hits:(match?.hits??0)+1});
   }
   this.tracks=[...next,...available];
   return this.get(time);
  }
  get(time:number){
   this.tracks=this.tracks.filter(track=>time-track.seen<=this.holdMs);
-  return this.tracks.map(track=>({points:track.points,opacity:Math.min(1,Math.max(0,(this.holdMs-(time-track.seen))/100))}));
+  return this.tracks.filter(track=>track.hits>=this.requiredHits).map(track=>({points:track.points,opacity:Math.min(1,Math.max(0,(this.holdMs-(time-track.seen))/100))}));
  }
 }
