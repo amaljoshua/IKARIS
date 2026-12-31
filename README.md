@@ -8,7 +8,7 @@ IKARIS is an early, local-first browser object-detection workspace. It uses Tens
 
 ## Status
 
-This is an incomplete implementation, not a production release. Camera and upload workflows, object detection, basic tracking, on-demand MobileNet image classification, English OCR, and hand/body landmarks are implemented. AR Studio contains six early procedural landmark-anchored effect prototypes. The prototypes do not yet satisfy the full effect and gesture specifications and require physical-camera testing. Open-vocabulary detection, fictional-character recognition, custom training, segmentation, depth, and PWA/offline functionality remain unimplemented. No accuracy or performance guarantees are made.
+This is an incomplete implementation, not a production release. Camera and upload workflows, object detection, basic tracking, on-demand MobileNet image classification, English OCR, and hand/body landmarks are implemented. AR Studio contains six early procedural landmark-anchored effect prototypes. The prototypes do not yet satisfy the full effect and gesture specifications and require physical-camera testing. Open-vocabulary detection, validated character identification, instance segmentation, and depth estimation remain unimplemented. A local embedding-based classifier and a basic installable app shell are available. An experimental CLIP comparison can rank a fixed set of fictional characters and scene descriptions for a manually selected region, but cannot confirm an identity or identify anything outside that list. No accuracy or performance guarantees are made.
 
 ## Development
 
@@ -16,7 +16,7 @@ Requires Node.js and npm. Run `npm install`, `npm run dev`, and open the localho
 
 ## Privacy and models
 
-Camera permission is requested only after starting the camera. Stop the camera using the square button. Uploaded files stay in browser memory. The application requests model files from Google; it does not include analytics or account creation. The [TensorFlow.js COCO-SSD package](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd) is Apache-2.0; inspect upstream model terms and dependencies before distribution. The model is a general object detector, not a face-identification or open-vocabulary system.
+Camera permission is requested only after starting the camera. Stop the camera using the square button. Uploaded files stay in browser memory. The application requests model files from Google and other model hosts; analytics are stored only in memory and no account is required. The [TensorFlow.js COCO-SSD package](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd) is Apache-2.0; inspect upstream model terms and dependencies before distribution. The model is a general object detector, not a face-identification or open-vocabulary system.
 
 ## Architecture
 
@@ -24,7 +24,7 @@ React renders the workspace. `src/App.tsx` manages media streams, lazy model loa
 
 ## Known limitations
 
-Tracking uses a basic class-aware bounding-box overlap method. IDs are temporary, non-identifying, and can switch during overlaps or occlusions. Segmentation, depth, custom training, open-vocabulary and fictional-character recognition, recording, installation and offline support are not implemented. OCR is currently English-only; MobileNet is a fixed-label ImageNet classifier and can be uncertain. The AR effects are early prototypes, not complete versions of the requested effects. Video playback and inference run independently. Fullscreen and overlay alignment require browser/device testing. Model assets are network-hosted and not cached for offline use. Actual model inference has been tested with browser fixtures, but physical-camera landmark and effects testing is outstanding. The interface includes navigation entries for planned work, explicitly marked as unimplemented.
+Tracking uses a basic class-aware bounding-box overlap method. IDs are temporary, non-identifying, and can switch during overlaps or occlusions. Instance segmentation, depth, open-vocabulary detection, validated fictional-character identification, and recording are not implemented. The offline application shell works after a successful online load; external model downloads and inference are not guaranteed offline. OCR is currently English-only; MobileNet is a fixed-label ImageNet classifier and can be uncertain. The AR effects are early prototypes, not complete versions of the requested effects. Video playback and inference run independently. Fullscreen and overlay alignment require browser/device testing. Model assets are network-hosted and not cached for offline use. Actual model inference has been tested with browser fixtures, but physical-camera landmark and effects testing is outstanding. The interface includes navigation entries for planned work, explicitly marked as unimplemented.
 
 ## Browser tests
 
@@ -41,3 +41,17 @@ Detector notes: Fast Scan uses SSD Lite MobileNet V2; Accurate Scan uses SSD Mob
 Advanced Recognition accepts JPEG, PNG, and WebP images or captures a camera frame. Deep Scan runs MobileNet V2 classification locally and displays probabilities; it does not localize objects or identify fictional characters. OCR runs Tesseract.js for English text locally, with editable, copyable and downloadable output. Both download their model or language data on first use.
 
 Motion Tracking loads MediaPipe Hand Landmarker and Pose Landmarker Lite, reports up to two hands, a basic pinch heuristic, and body pose landmarks. AR Studio draws early procedural effects on the detected landmarks. These visualizations are not identity recognition, and are not yet a complete gesture or effects system. Models and runtime assets require network access.
+
+Advanced Recognition also offers on-demand CLIP comparisons on a manually selected image region and a separate physical-object detector. CLIP scores are relative to a fixed candidate list, not calibrated confidence; neither a high score nor a top rank confirms an identification. The quantized model is approximately 154 MB plus runtime resources and runs on the local WASM CPU backend. Actual memory usage and compatibility on 8 GB laptops have not been established. See docs/vision-language.md.
+
+## Custom training
+
+Custom Training fits a nearest-centroid classifier on MobileNet V2 image embeddings. Add at least two classes with at least two images each. One image per class is held out for evaluation; remaining examples fit the evaluation centroids, then all examples fit the saved model. A tiny holdout or duplicate images can produce misleading accuracy. Similarity scores are cosine similarities, not probabilities. Images remain in memory and are cleared when the page is left; the classifier itself is saved in localStorage and can be imported, exported, or deleted. It is a whole-image classifier, not an object detector.
+
+## Install and offline shell
+
+In a supported secure context, use the Install button when the browser offers it, or your browser's install-app menu. The service worker caches the application shell after the first successful online visit and offers an update button when a new version waits. The shell can reload offline; model assets hosted on other domains, OCR language data and previously unvisited lazy features are not guaranteed to work offline. An operating-system installation has not yet been manually verified.
+
+## Analytics and AR
+
+Analytics contains up to 120 recent inference samples held in memory, with actual measured latency and per-frame category observations at 50% detection confidence. Observations are not unique-object counts. The AR workspace supports effect selection, size, intensity, speed, color and optional pinch activation; the procedural effects remain early versions and have not been visually validated with a physical camera.

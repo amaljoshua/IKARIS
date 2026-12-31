@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';import {isPinching} from './gesture';import type {NormalizedLandmark} from '@mediapipe/tasks-vision';
+function hand(distance:number,scale:number){const points=Array.from({length:21},()=>({x:0,y:0,z:0,visibility:1})) as NormalizedLandmark[];points[9].y=scale;points[8].x=distance;return points;}
+describe('pinch gesture',()=>{it('adapts to hand size',()=>{expect(isPinching(hand(.02,.1))).toBe(true);expect(isPinching(hand(.04,.2))).toBe(true);expect(isPinching(hand(.1,.1))).toBe(false);});it('rejects incomplete or degenerate landmarks',()=>{expect(isPinching([])).toBe(false);expect(isPinching(hand(0,0))).toBe(false);});});
