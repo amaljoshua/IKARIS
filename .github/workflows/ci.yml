@@ -11,7 +11,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Match Vercel: the browser uses onnxruntime-web, not Node's CUDA provider.
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

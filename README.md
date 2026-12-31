@@ -12,7 +12,9 @@ This is an incomplete implementation, not a production release. Camera and uploa
 
 ## Development
 
-Requires Node.js and npm. Run `npm install`, `npm run dev`, and open the localhost URL. Run `npm test` for unit tests and `npm run build` for the production build. Camera access requires localhost or HTTPS and user permission. The model download requires an internet connection. WebGL is attempted first, with CPU fallback.
+Requires Node.js 22 and npm. Run `npm install`, `npm run dev`, and open the localhost URL. Run `npm test` for unit tests and `npm run build` for the production build. Camera access requires localhost or HTTPS and user permission. The model download requires an internet connection. WebGL is attempted first, with CPU fallback.
+
+Transformers.js includes `onnxruntime-node` as a dependency, but IKARIS runs CLIP in a browser worker using `onnxruntime-web` and WASM. On Vercel and in CI, `ONNXRUNTIME_NODE_INSTALL_CUDA=skip` tells the ONNX install script not to download its optional Linux CUDA provider; other dependency installation scripts remain enabled. This avoids an incompatibility between that installer's archive-stream API and the security-patched `tar` override. Node-side CUDA inference is not part of IKARIS. Vercel project settings that override the repository's install command must use the same environment variable. Model files still download on demand to the browser.
 
 ## Privacy and models
 
