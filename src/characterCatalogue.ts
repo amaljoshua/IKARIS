@@ -1,0 +1,13 @@
+/** Text-only experimental comparison candidates; no character art or reference embeddings. */
+export const catalogueVersion='1.0';
+export const characters=[
+ ['Iron Man','Marvel','Armored superhero and inventor.','Tony Stark'],['Spider-Man','Marvel','Web-slinging superhero.','Spiderman'],['Captain America','Marvel','Shield-bearing superhero.','Steve Rogers'],['Thor','Marvel','Hammer-wielding hero.','God of Thunder'],['Hulk','Marvel','Powerful green superhero.','The Hulk'],['Black Panther','Marvel','Hero of Wakanda.','T’Challa'],
+ ['Batman','DC','Gotham City vigilante.','Dark Knight'],['Superman','DC','Cape-wearing superhero.','Man of Steel'],['Wonder Woman','DC','Amazonian superhero.','Diana'],['The Flash','DC','Superhero known for speed.','Flash'],['Aquaman','DC','Ocean-associated superhero.','Arthur Curry'],
+ ['Naruto Uzumaki','Naruto','Ninja from the Hidden Leaf.','Naruto'],['Sasuke Uchiha','Naruto','Ninja from the Uchiha clan.','Sasuke'],['Sakura Haruno','Naruto','Ninja and medical specialist.','Sakura'],['Kakashi Hatake','Naruto','Masked ninja mentor.','Kakashi'],
+ ['Monkey D. Luffy','One Piece','Straw-hatted pirate captain.','Luffy'],['Roronoa Zoro','One Piece','Swordsman and pirate.','Zoro'],['Nami','One Piece','Navigator and pirate.','Cat Burglar Nami'],['Sanji','One Piece','Cook and pirate.','Black Leg Sanji'],
+ ['Goku','Dragon Ball','Martial artist from Dragon Ball.','Son Goku'],['Vegeta','Dragon Ball','Saiyan martial artist.','Prince Vegeta'],['Bulma','Dragon Ball','Inventor and adventurer.','Bulma Brief'],['Piccolo','Dragon Ball','Namekian martial artist.','Piccolo'],
+ ['Yuji Itadori','Jujutsu Kaisen','Student learning jujutsu.','Yuji'],['Megumi Fushiguro','Jujutsu Kaisen','Jujutsu student.','Megumi'],['Nobara Kugisaki','Jujutsu Kaisen','Jujutsu student.','Nobara'],['Satoru Gojo','Jujutsu Kaisen','Jujutsu teacher.','Gojo'],
+ ['Tanjiro Kamado','Demon Slayer','Young demon slayer.','Tanjiro'],['Nezuko Kamado','Demon Slayer','Tanjiro’s sister.','Nezuko'],['Zenitsu Agatsuma','Demon Slayer','Young demon slayer.','Zenitsu'],['Inosuke Hashibira','Demon Slayer','Boar-masked demon slayer.','Inosuke'],
+ ['Pikachu','Pokemon','Electric-type Pokémon.','Pikachu'],['Charizard','Pokemon','Fire-type Pokémon.','Charizard'],['Bulbasaur','Pokemon','Grass-type Pokémon.','Bulbasaur'],['Squirtle','Pokemon','Water-type Pokémon.','Squirtle'],['Eevee','Pokemon','Evolution Pokémon.','Eevee']
+].map(([name,franchise,description,alias])=>({name,franchise,description,aliases:[alias]}));
+export const sceneCandidates=['a cartoon character','an anime character','a movie scene','a video game scene','a landscape','a screen with text','a blank screen','an unrelated photograph'];

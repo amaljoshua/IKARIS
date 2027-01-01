@@ -6,3 +6,6 @@
 - **AR effect is missing:** show the relevant hand or body to the camera. In pinch mode hold thumb and index finger close together. Landmark tracking may fail due to lighting, occlusion, hardware or browser support. Use manual activation as an alternative.
 - **App update is waiting:** use the Update available button when shown. Reload after installation. Service worker support and install prompts vary by browser.
 - **Offline shell is blank:** visit the application once online, wait for its service worker to install, and reload; lazy models and previously unopened modules may still need network access.
+
+- **Character suggestion looks wrong:** compare a tighter crop, inspect several alternatives and try a franchise filter. CLIP ranks selected text candidates; it cannot verify an identity, and uncertainty warnings are heuristic.
+- **AR tracking is displaced or slow:** open Advanced tracking & diagnostics in AR Studio, compare landmark dots with the hand, try mirror and frame-synchronized preview, and lower quality. These options do not guarantee alignment for occluded or upward-facing palms.
