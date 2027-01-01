@@ -56,3 +56,21 @@ main{display:flex;flex-direction:column;overflow:auto}header{height:66px;min-hei
 @media(max-width:600px){.product-nav{height:auto;min-height:60px;gap:8px;flex-wrap:wrap;padding:10px 12px}.product-brand{font-size:12px}.product-brand .brandmark{width:28px}.product-nav nav{margin-left:auto;gap:0}.product-link{padding:9px 8px;font-size:10px}.product-link svg{display:none}.product-shell main>header{padding:0 16px}.home-screen{padding:14px 14px 30px}.home-copy{padding:32px 24px}.home-copy h1{font-size:46px}.home-copy>p{font-size:13px}.home-actions{display:grid}.home-actions button{display:flex;justify-content:space-between}.home-features{grid-template-columns:1fr}.vision-mode-bar{padding-left:16px}.vision-mode-bar>span{display:none}.product-shell .studio{padding:14px}.product-shell .header-title strong{font-size:12px}}
 .ar-advanced{margin-top:22px;border-top:1px solid var(--border);padding-top:14px}.ar-advanced summary{font-size:12px;color:var(--text);cursor:pointer;font-weight:600}@media(max-width:900px){.motion-stage{height:min(48vh,440px);min-height:260px}}
 .recognition-characters .recognition-preview{height:min(30vh,270px);min-height:190px}.recognition-characters .vision-language{margin-top:18px}
+/* Keep the desktop camera, toolbar, and independently scrollable controls within the viewport. */
+@media(min-width:901px){
+ .product-shell{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+ .product-nav{flex:none}
+ .product-shell>main{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto}
+ .product-shell main>header{flex:none}
+ .motion-workspace{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+ .motion-workspace .recognition-heading{flex:none;margin-bottom:16px}
+ .motion-grid{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+ .motion-camera-column{display:flex;flex-direction:column;min-height:0}
+ .motion-stage{height:auto;min-height:0;flex:1 1 0}
+ .motion-controls{min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ .motion-toolbar,.motion-camera-column>.recognition-note{flex:none}
+}
+@media(max-width:900px){.product-shell{height:auto;min-height:100dvh;overflow:visible}.product-shell>main{overflow:visible}}
+.motion-camera-column:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;background:#07121f;padding:12px;overflow:auto}
+.motion-camera-column:fullscreen .motion-stage{flex:1 1 0;min-height:0;height:auto;border-radius:0}
+.motion-camera-column:fullscreen .motion-toolbar,.motion-camera-column:fullscreen>.recognition-note{flex:none}

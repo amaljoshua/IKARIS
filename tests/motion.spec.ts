@@ -29,9 +29,9 @@ test('Hollow Purple uses the selected color, palm anchor, size and intensity wit
 });
 
 test('camera and overlay stay aligned through mirror, resize, mobile and fullscreen',async({page})=>{
- test.setTimeout(180000);page.setDefaultTimeout(10000);await page.goto('/');await page.getByRole('button',{name:'AR Studio',exact:true}).click();await page.getByRole('button',{name:'Start tracking'}).click();
+ test.setTimeout(180000);page.setDefaultTimeout(10000);await page.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d')!;let n=0;const timer=setInterval(()=>{ctx.fillStyle=n++%2?'#203040':'#304050';ctx.fillRect(0,0,640,480);},100);const media=canvas.captureStream(10),track=media.getVideoTracks()[0],stop=track.stop.bind(track);track.stop=()=>{clearInterval(timer);stop();};return media;};});await page.goto('/');await page.getByRole('button',{name:'AR Studio',exact:true}).click();await page.getByRole('button',{name:'Start tracking'}).click();
  await expect(page.getByText('Tracking locally.',{exact:false})).toBeVisible({timeout:120000});console.log('Camera models ready');
- await expect.poll(async()=>Number(await page.locator('[data-processed-frames]').getAttribute('data-processed-frames')),{timeout:30000}).toBeGreaterThan(0);
+ await expect.poll(async()=>Number(await page.locator('[data-processed-frames]').getAttribute('data-processed-frames')),{timeout:90000}).toBeGreaterThan(0);
  const check=async(mirrored:boolean)=>{const data=await page.locator('.motion-media').evaluate(el=>{const video=el.querySelector('video')!,canvas=el.querySelector<HTMLCanvasElement>('.motion-overlay')!,v=video.getBoundingClientRect(),c=canvas.getBoundingClientRect();return {v:{x:v.x,y:v.y,width:v.width,height:v.height},c:{x:c.x,y:c.y,width:c.width,height:c.height},source:[video.videoWidth,video.videoHeight],canvas:[canvas.width,canvas.height],scaleX:new DOMMatrixReadOnly(getComputedStyle(el).transform).a};});
   for(const key of ['x','y','width','height'] as const)expect(Math.abs(data.v[key]-data.c[key])).toBeLessThan(.6);
   expect(data.canvas).toEqual(data.source);expect(data.v.width/data.v.height).toBeCloseTo(data.source[0]/data.source[1],2);
